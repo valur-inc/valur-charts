@@ -18,6 +18,7 @@
   "scripts": {
     "dev": "vite examples/demo --port 5183",
     "build": "vite build && cp src/styles/tokens.css dist/tokens.css",
+    "prepare": "vite build && cp src/styles/tokens.css dist/tokens.css",
     "preview": "vite preview examples/demo"
   },
   "peerDependencies": {
