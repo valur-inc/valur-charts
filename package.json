@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Minimal ink-style charting library for Valur's Vue 3 apps. HTML furniture, one stretched SVG, no chart framework.",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "files": [
     "dist"
   ],
