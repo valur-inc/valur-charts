@@ -99,3 +99,14 @@ export function nearestIndex(xs, x) {
     }
     return x - xs[lo] <= xs[hi] - x ? lo : hi;
 }
+
+/**
+ * Gradient stop opacities [first, second] for an area fill. Areas fade from the
+ * line down, bands fade toward the far corner; `flat` keeps one tone throughout.
+ */
+export function areaStops({ band, flat, fillOpacity }) {
+    if (flat) {
+        return [fillOpacity, fillOpacity];
+    }
+    return band ? [0, fillOpacity] : [fillOpacity, 0];
+}

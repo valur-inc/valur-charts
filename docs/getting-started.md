@@ -69,6 +69,12 @@ All motion (draw-in reveals, bar rise-ins, live pulses) respects
 prefers-reduced-motion. Prefer patterns plus color for series identity; identity
 then survives color blindness, grayscale printing, and forced-colors modes.
 
+For print, pass `static`: the chart draws fully on mount with no animation, and
+the hover layers (readout, crosshair, hover trail, dimming) are left out, so a
+static chart is 32px shorter than an interactive one. Pages printed by a
+headless browser that has no Vue app use the print bundle instead; see
+[PDF rendering](pdf-rendering.md).
+
 ## The example catalog
 
 `bun run dev` serves `examples/demo`: a card per chart type with a control rail,

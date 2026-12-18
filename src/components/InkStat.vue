@@ -3,6 +3,8 @@
         display: flex;
         flex-direction: column;
         gap: 5px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
 
     .ink-stat__name {
@@ -86,6 +88,11 @@
             delta: {
                 type: String,
                 default: '',
+            },
+            /** Print mode, accepted for parity with the charts; the stat has no motion. */
+            static: {
+                type: Boolean,
+                default: false,
             },
         },
     };

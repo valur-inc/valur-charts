@@ -132,12 +132,26 @@
             opacity: 0;
         }
     }
+
+    .ink-chart--static .ink-chart__lines,
+    .ink-chart--static .ink-chart__trail-lines,
+    .ink-chart--static .ink-chart__point,
+    .ink-chart--static .ink-chart__end-dot,
+    .ink-chart--static .ink-chart__end-label {
+        animation: none;
+    }
+
+    .ink-chart--static .ink-chart__end-dot--live::after {
+        animation: none;
+        opacity: 0;
+    }
 </style>
 
 <template>
     <figure
         :aria-label="title || null"
         class="ink-chart"
+        :class="{ 'ink-chart--static': static }"
         :style="{ '--ink-plot-height': height + 'px', '--ink-stroke-w': strokeWidth + 'px' }"
     >
         <figcaption
@@ -152,6 +166,7 @@
             :class="{ 'ink-chart__card--bare': bare }"
         >
             <div
+                v-if="!static"
                 class="ink-chart__readout"
                 :class="{ 'is-visible': reading }"
             >
@@ -185,11 +200,8 @@
                     <div
                         ref="plot"
                         class="ink-chart__plot"
-                        tabindex="0"
-                        @keydown="onKeydown"
-                        @pointerdown="onPointerMove"
-                        @pointerleave="onPointerLeave"
-                        @pointermove="onPointerMove"
+                        :tabindex="static ? null : 0"
+                        v-on="plotListeners"
                     >
                         <div
                             v-for="grid in gridlines"
@@ -228,12 +240,12 @@
                                 >
                                     <stop
                                         offset="0"
-                                        :stop-opacity="drawn.band ? 0 : drawn.fillOpacity"
+                                        :stop-opacity="drawn.stops[0]"
                                         :style="{ stopColor: drawn.color }"
                                     />
                                     <stop
                                         offset="1"
-                                        :stop-opacity="drawn.band ? drawn.fillOpacity : 0"
+                                        :stop-opacity="drawn.stops[1]"
                                         :style="{ stopColor: drawn.color }"
                                     />
                                 </linearGradient>
@@ -307,7 +319,7 @@
                                 :style="{ left: dot.left + '%', top: dot.top + '%', color: dot.color }"
                             />
                         </template>
-                        <template v-if="reading">
+                        <template v-if="reading && !static">
                             <div
                                 class="ink-chart__reading"
                                 :style="{ left: reading.leftPct + '%' }"
@@ -385,7 +397,7 @@
 </template>
 
 <script>
-    import { niceTicks, nearestIndex, polyPath, smoothPath } from '../lib/scales.js';
+    import { areaStops, niceTicks, nearestIndex, polyPath, smoothPath } from '../lib/scales.js';
 
     let uidCounter = 0;
 
@@ -411,12 +423,13 @@
             },
             /**
              * [{ key, name, data: [{ x, y }], color, smooth, area, fillTo,
-             *    fillOpacity, dashed, points, endLabel, live, legendHidden }]
+             *    fillOpacity, flatFill, dashed, points, endLabel, live, legendHidden }]
              * `color` is any CSS color, typically a token like 'var(--ink-indigo)'.
              * `smooth` draws a curved line instead of straight segments.
              * `area` fills to the baseline; `fillTo: '<other key>'` fills the band
              * between this series and another one (the "delta" story). Both fade
-             * vertically from `fillOpacity` to almost nothing.
+             * vertically from `fillOpacity` to almost nothing; `flatFill` keeps
+             * the whole fill at `fillOpacity` instead.
              * `points` renders always-on markers (off by default).
              * `endLabel` pins the latest value as a chip at the line's endpoint;
              * `live` adds a pulsing ring there.
@@ -481,6 +494,14 @@
             },
             /** Drop the card chrome so a composite card can supply its own. */
             bare: {
+                type: Boolean,
+                default: false,
+            },
+            /**
+             * Print mode: draws fully on mount with no animation or pulse, and
+             * skips the readout, crosshair and hover trail.
+             */
+            static: {
                 type: Boolean,
                 default: false,
             },
@@ -594,15 +615,16 @@
                         areaPath = `${linePath}L${coords[coords.length - 1][0]},${baselineY}`
                             + `L${coords[0][0]},${baselineY}Z`;
                     }
+                    const fillOpacity = item.fillOpacity === undefined
+                        ? (band ? 0.34 : 0.18)
+                        : item.fillOpacity;
                     return {
                         key: item.key,
                         color: item.color || 'var(--ink-series-1, #18181b)',
                         dashed: Boolean(item.dashed),
-                        trailed: !item.dashed && this.hoverTrail,
+                        trailed: !item.dashed && this.hoverTrail && !this.static,
                         band,
-                        fillOpacity: item.fillOpacity === undefined
-                            ? (band ? 0.34 : 0.18)
-                            : item.fillOpacity,
+                        stops: areaStops({ band, flat: Boolean(item.flatFill), fillOpacity }),
                         linePath,
                         areaPath,
                     };
@@ -689,6 +711,17 @@
                         name: item.name,
                         color: item.color || 'var(--ink-series-1, #18181b)',
                     }));
+            },
+            plotListeners() {
+                if (this.static) {
+                    return {};
+                }
+                return {
+                    keydown: this.onKeydown,
+                    pointerdown: this.onPointerMove,
+                    pointerleave: this.onPointerLeave,
+                    pointermove: this.onPointerMove,
+                };
             },
         },
         methods: {
