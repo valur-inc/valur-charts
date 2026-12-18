@@ -23,6 +23,9 @@ charts legible for color-blind readers and in print.
   chart cards in apps.
 - Scale helpers (`niceTicks`, `smoothPath`, `polyPath`, `nearestIndex`,
   `mulberry32`) are exported for app-side use and tests.
+- **Print bundle**: `valur-charts.print.js`, one script with Vue inside that draws
+  charts from JSON in pages printed to PDF by headless Chromium (Gotenberg), with
+  every chart in `static` mode. See [PDF rendering](docs/pdf-rendering.md).
 
 Every chart ships a hidden data table for screen readers, full keyboard support
 (arrows, Home/End, Escape, Enter/Space for selection), and honors
@@ -92,6 +95,7 @@ app.use(ValurCharts);
 - [Line & area charts](docs/line-chart.md)
 - [Bar & stacked bar charts](docs/column-chart.md)
 - [Theming](docs/theming.md)
+- [PDF rendering](docs/pdf-rendering.md)
 
 ## Example / development
 
@@ -103,7 +107,7 @@ stress testing, and a light/dark toggle.
 ```bash
 bun install
 bun run dev      # catalog at http://localhost:5183
-bun run build    # library build into dist/
+bun run build    # library and print builds into dist/
 ```
 
 ## Design principles

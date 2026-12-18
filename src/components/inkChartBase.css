@@ -6,6 +6,8 @@
 .ink-chart {
     margin: 0;
     font-family: var(--ink-sans, sans-serif);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
 }
 
 .ink-chart__title {
@@ -104,6 +106,11 @@
 .ink-chart__plot:focus-visible {
     outline: 1px dashed var(--ink-text-muted, #85858d);
     outline-offset: 6px;
+}
+
+.ink-chart--static .ink-chart__plot {
+    cursor: default;
+    outline: none;
 }
 
 .ink-chart__gridline {

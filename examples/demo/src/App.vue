@@ -183,10 +183,17 @@
                 >
                     {{ theme }} mode
                 </button>
+                <button
+                    class="demo-toggle"
+                    type="button"
+                    @click="toggleStatic"
+                >
+                    {{ staticMode ? 'static on' : 'static off' }}
+                </button>
             </div>
         </header>
 
-        <div :key="'seed-' + seed">
+        <div :key="'seed-' + seed + (staticMode ? '-static' : '')">
         <p class="demo-section">
             Playground
         </p>
@@ -220,7 +227,7 @@
                         <lab-radio
                             v-model="lab.fill"
                             name="lab-fill"
-                            :options="['none', 'area', 'band']"
+                            :options="['none', 'area', 'flat', 'band']"
                         />
                     </div>
                     <lab-range
@@ -745,6 +752,7 @@
             return {
                 theme: 'light',
                 seed: 0,
+                staticMode: false,
                 product: productComparison(),
                 liquidity: totalLiquidity(),
                 grat: gratComparison(),
@@ -944,8 +952,11 @@
                     endLabel: lab.endLabels,
                     live: lab.live,
                 };
-                if (lab.fill === 'area') {
+                if (lab.fill === 'area' || lab.fill === 'flat') {
                     primary.area = true;
+                    if (lab.fill === 'flat') {
+                        primary.flatFill = true;
+                    }
                     primary.fillOpacity = lab.fillOpacity;
                 }
                 if (lab.fill === 'band' && b) {
@@ -959,14 +970,18 @@
                         smooth: lab.smooth,
                         endLabel: lab.endLabels,
                     };
-                    if (lab.fill === 'area') {
+                    if (lab.fill === 'area' || lab.fill === 'flat') {
                         secondary.area = true;
+                        if (lab.fill === 'flat') {
+                            secondary.flatFill = true;
+                        }
                         secondary.fillOpacity = Math.round(lab.fillOpacity * 50) / 100;
                     }
                     series.push(secondary);
                 }
                 return {
                     bare: true,
+                    static: this.staticMode,
                     series,
                     xTicks: this.labBase.xTicks,
                     xFormat: this.labBase.xFormat,
@@ -990,6 +1005,7 @@
                 const lab = this.labWeekly;
                 return {
                     bare: true,
+                    static: this.staticMode,
                     series: [
                         {
                             key: 'agents',
@@ -1021,6 +1037,7 @@
                 const lab = this.labLiquidity;
                 return {
                     bare: true,
+                    static: this.staticMode,
                     series: [
                         {
                             key: 'stacking',
@@ -1089,6 +1106,7 @@
                 }
                 return {
                     bare: true,
+                    static: this.staticMode,
                     series,
                     bands: lab.weekends ? this.burndown.bands : [],
                     xTicks: this.burndown.ticks,
@@ -1101,6 +1119,7 @@
                 const lab = this.labBars;
                 return {
                     bare: true,
+                    static: this.staticMode,
                     categories: [
                         { key: 'with', label: 'With a trust', color: lab.colorA },
                         { key: 'without', label: 'Without a trust', color: lab.colorB },
@@ -1132,6 +1151,7 @@
                 }));
                 return {
                     bare: true,
+                    static: this.staticMode,
                     categories,
                     series: [
                         {
@@ -1172,6 +1192,7 @@
                 const lab = this.labOnboarding;
                 return {
                     bare: true,
+                    static: this.staticMode,
                     categories: this.onboarding.categories,
                     series: [
                         {
@@ -1240,6 +1261,9 @@
             },
             applyTheme() {
                 document.documentElement.dataset.theme = this.theme;
+            },
+            toggleStatic() {
+                this.staticMode = !this.staticMode;
             },
         },
     };

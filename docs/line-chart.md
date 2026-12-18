@@ -22,6 +22,7 @@ with its container and never redraws on resize.
 | `baseline` | Boolean | `false` | Emphasize the zero gridline as a solid axis |
 | `hoverTrail` | Boolean | `true` | Lines keep color up to the crosshair, fade after |
 | `bare` | Boolean | `false` | Drop the card chrome for composite cards |
+| `static` | Boolean | `false` | Print mode: no animation or pulse, no readout, crosshair or hover trail |
 
 ## Series options
 
@@ -35,6 +36,7 @@ with its container and never redraws on resize.
     area: true,                    // gradient fill fading from the line to the baseline
     fillTo: 'otherKey',            // fill the band between this series and another
     fillOpacity: 0.18,             // gradient peak (0.34 default for bands)
+    flatFill: true,                // one tone at fillOpacity instead of the fade
     dashed: true,                  // dashed stroke (projections); exempt from trail
     points: true,                  // always-on markers for sparse series
     endLabel: true,                // pin the latest value as a chip at the endpoint
@@ -49,7 +51,7 @@ The crosshair snaps to the nearest x across all series; the top readout lists
 every series with a value at that x (series without a point there drop out). The
 plot is keyboard operable (arrows, Home/End, Escape). Areas fade from
 `fillOpacity` at the line to nothing; band fills (`fillTo`) fade diagonally
-toward the peak-delta corner. Prefer per-line `area` fills when the faded look is
+toward the peak-delta corner; `flatFill` keeps either in one tone. Prefer per-line `area` fills when the faded look is
 the point; a thin band samples little of any straight gradient.
 
 ## Recipes

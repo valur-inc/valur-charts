@@ -24,6 +24,7 @@ ordinary DOM.
 | `height` | Number | `320` | Plot height in px |
 | `yTickTarget` | Number | `6` | Rough gridline count |
 | `bare` | Boolean | `false` | Drop the card chrome |
+| `static` | Boolean | `false` | Print mode: no animation, no readout, dimming or selection |
 
 One series renders simple bars, colored per category via `categories[].color`,
 with value labels above each bar. Several series render a stack in series order,

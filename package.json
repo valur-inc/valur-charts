@@ -1,6 +1,6 @@
 {
   "name": "valur-charts",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Minimal ink-style charting library for Valur's Vue 3 apps. HTML furniture, one stretched SVG, no chart framework.",
   "type": "module",
   "license": "MIT",
@@ -17,9 +17,12 @@
   },
   "scripts": {
     "dev": "vite examples/demo --port 5183",
-    "build": "vite build && cp src/styles/tokens.css dist/tokens.css",
+    "build": "bun run build:lib && bun run build:print && cp src/styles/tokens.css dist/tokens.css",
+    "build:lib": "vite build",
+    "build:print": "vite build -c vite.print.config.js",
     "prepare": "vite build && cp src/styles/tokens.css dist/tokens.css",
-    "preview": "vite preview examples/demo"
+    "preview": "vite preview examples/demo",
+    "test": "bun test"
   },
   "peerDependencies": {
     "vue": "^3.4.0"

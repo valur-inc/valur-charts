@@ -202,9 +202,23 @@
     @media (prefers-reduced-motion: reduce) {
         .ink-column__seg,
         .ink-column__seg-label,
-        .ink-column__bar-label {
+        .ink-column__bar-label,
+        .ink-column__side-label,
+        .ink-column__bracket {
             animation: none;
         }
+    }
+
+    .ink-chart--static .ink-column__seg,
+    .ink-chart--static .ink-column__seg-label,
+    .ink-chart--static .ink-column__bar-label,
+    .ink-chart--static .ink-column__side-label,
+    .ink-chart--static .ink-column__bracket {
+        animation: none;
+    }
+
+    .ink-chart--static .ink-column__slot {
+        transition: none;
     }
 
     /* Segment names annotated beside the bar (legend-free scenario columns). */
@@ -338,6 +352,7 @@
     <figure
         :aria-label="title || null"
         class="ink-chart"
+        :class="{ 'ink-chart--static': static }"
         :style="{
             '--ink-plot-height': height + 'px',
             '--ink-bar-w': barWidth + 'px',
@@ -356,6 +371,7 @@
             :class="{ 'ink-chart__card--bare': bare }"
         >
             <div
+                v-if="!static"
                 class="ink-chart__readout"
                 :class="{ 'is-visible': reading }"
             >
@@ -401,13 +417,9 @@
                     <div
                         ref="plot"
                         class="ink-chart__plot"
-                        :style="selectable ? { cursor: 'pointer' } : null"
-                        tabindex="0"
-                        @click="onClick"
-                        @keydown="onKeydown"
-                        @pointerdown="onPointerMove"
-                        @pointerleave="onPointerLeave"
-                        @pointermove="onPointerMove"
+                        :style="selectable && !static ? { cursor: 'pointer' } : null"
+                        :tabindex="static ? null : 0"
+                        v-on="plotListeners"
                     >
                         <div
                             v-for="grid in gridlines"
@@ -678,6 +690,14 @@
                 default: false,
             },
             /**
+             * Print mode: draws fully on mount with no animation, and skips the
+             * readout, hover dimming and selection.
+             */
+            static: {
+                type: Boolean,
+                default: false,
+            },
+            /**
              * Percent of the series color in segment fills. The default 16 gives
              * the soft ink-style tint (pair it with per-series `pattern` to
              * tell series apart); 100 gives solid bars. Hatched segments are
@@ -813,12 +833,27 @@
                         pattern: item.pattern || null,
                     }));
             },
+            plotListeners() {
+                if (this.static) {
+                    return {};
+                }
+                return {
+                    click: this.onClick,
+                    keydown: this.onKeydown,
+                    pointerdown: this.onPointerMove,
+                    pointerleave: this.onPointerLeave,
+                    pointermove: this.onPointerMove,
+                };
+            },
         },
         methods: {
             round(value) {
                 return Math.round(value * 100) / 100;
             },
             isDimmed(index) {
+                if (this.static) {
+                    return false;
+                }
                 if (this.selectedIndex !== null) {
                     return index !== this.selectedIndex;
                 }
